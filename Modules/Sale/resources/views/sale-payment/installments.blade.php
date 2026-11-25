@@ -7,7 +7,7 @@
 
   <x-core::card>
     <x-slot name="cardTitle">جستجوی پیشرفته</x-slot>
-    <x-slot name="cardOptions"><x-core::card-options/></x-slot>
+    <x-slot name="cardOptions"><x-core::card-options /></x-slot>
     <x-slot name="cardBody">
       <form action="{{ route("admin.sale-payments.installments") }}">
         <div class="row">
@@ -17,9 +17,7 @@
               <select name="customer_id" id="customer_id" class="form-control select2">
                 <option value="" class="text-muted">انتخاب</option>
                 @foreach ($customers as $customer)
-                  <option
-                    value="{{ $customer->id }}"
-                    @selected(request("customer_id") == $customer->id)>
+                  <option value="{{ $customer->id }}" @selected(request("customer_id") == $customer->id)>
                     {{ $customer->name }} - {{ $customer->mobile }}
                   </option>
                 @endforeach
@@ -39,17 +37,18 @@
           <div class="col-12 col-lg-6 col-xl-3">
             <div class="form-group">
               <label for="from_payment_date_show">پرداخت از تاریخ : </label>
-              <input class="form-control fc-datepicker" id="from_payment_date_show" type="text" autocomplete="off"/>
-              <input name="from_payment_date" id="from_payment_date" type="hidden" value="{{ request("from_payment_date") }}"/>
-              <x-core::show-validation-error name="from_payment_date"/>
+              <input class="form-control fc-datepicker" id="from_payment_date_show" type="text" autocomplete="off" />
+              <input name="from_payment_date" id="from_payment_date" type="hidden"
+                value="{{ request("from_payment_date") }}" />
+              <x-core::show-validation-error name="from_payment_date" />
             </div>
           </div>
           <div class="col-12 col-lg-6 col-xl-3">
             <div class="form-group">
               <label for="to_payment_date_show">تا تاریخ :</label>
-              <input class="form-control fc-datepicker" id="to_payment_date_show" type="text" autocomplete="off"/>
-              <input name="to_payment_date" id="to_payment_date" type="hidden" value="{{ request("to_payment_date") }}"/>
-              <x-core::show-validation-error name="to_payment_date"/>
+              <input class="form-control fc-datepicker" id="to_payment_date_show" type="text" autocomplete="off" />
+              <input name="to_payment_date" id="to_payment_date" type="hidden" value="{{ request("to_payment_date") }}" />
+              <x-core::show-validation-error name="to_payment_date" />
             </div>
           </div>
         </div>
@@ -58,7 +57,8 @@
             <button class="btn btn-primary btn-block" type="submit">جستجو <i class="fa fa-search"></i></button>
           </div>
           <div class="col-xl-3 col-lg-4 col-md-6 col-12">
-            <a href="{{ route("admin.sale-payments.installments") }}" class="btn btn-danger btn-block">حذف همه فیلتر ها <i class="fa fa-close"></i></a>
+            <a href="{{ route("admin.sale-payments.installments") }}" class="btn btn-danger btn-block">حذف همه فیلتر ها <i
+                class="fa fa-close"></i></a>
           </div>
         </div>
       </form>
@@ -80,7 +80,9 @@
       <x-core::table>
         <x-slot name="tableTh">
           <tr>
-            <th>#</th>
+            <th>
+              <input type="checkbox" id="select-all-payments" class="checkbox">
+            </th>
             <th>ردیف</th>
             <th>مشتری</th>
             <th>مبلغ (ریال)</th>
@@ -93,35 +95,35 @@
         </x-slot>
         <x-slot name="tableTd">
           @forelse ($installmentPayments as $payment)
-          <tr>
-            <td><input type="checkbox" class="checkbox payment-change-status-checkbox" value="{{ $payment->id }}" /></td>
-            <td class="font-weight-bold">{{ $loop->iteration }}</td>
-            <td>{{ $payment->customer->name }}</td>
-            <td>{{ number_format($payment->amount) }}</td>
-            <td>@jalaliDateFormat($payment->due_date)</td>
-            <td>{{ $payment->getPaymentDate() }}</td>
-            <td>@jalaliDateFormat($payment->created_at)</td>
-            <td>
-              @php  
-                $type = $payment->status ? 'success' : 'danger';  
-                $text = $payment->status ? 'پرداخت شده' : 'پرداخت نشده';  
-              @endphp  
-              <x-core::light-badge :type="$type" :text="$text"/>  
-            </td>
-            <td>
-              <x-core::show-button route="admin.sale-payments.show" :model="$payment->customer"/>
-              <x-sale::sale-payment-description-button target="#payment-description-modal{{$payment->id}}"/>
-              @can('edit sale_payments')
-                <x-core::edit-button target="#edit-payment-modal{{$payment->id}}"/>
-              @endcan
-              @can('delete sale_payments')
-                <x-core::delete-button route="admin.sale-payments.destroy" :model="$payment"/>
-              @endcan
-            </td>
-          </tr>
-        @empty
-          <x-core::data-not-found-alert :colspan="8"/>
-        @endforelse
+            <tr>
+              <td><input type="checkbox" class="checkbox payment-change-status-checkbox" value="{{ $payment->id }}" /></td>
+              <td class="font-weight-bold">{{ $loop->iteration }}</td>
+              <td>{{ $payment->customer->name }}</td>
+              <td>{{ number_format($payment->amount) }}</td>
+              <td>@jalaliDateFormat($payment->due_date)</td>
+              <td>{{ $payment->getPaymentDate() }}</td>
+              <td>@jalaliDateFormat($payment->created_at)</td>
+              <td>
+                @php
+                                $type = $payment->status ? 'success' : 'danger';
+                  $text = $payment->status ? 'پرداخت شده' : 'پرداخت نشده';
+                @endphp
+                <x-core::light-badge :type="$type" :text="$text" />
+              </td>
+              <td>
+                <x-core::show-button route="admin.sale-payments.show" :model="$payment->customer" />
+                <x-sale::sale-payment-description-button target="#payment-description-modal{{$payment->id}}" />
+                @can('edit sale_payments')
+                  <x-core::edit-button target="#edit-payment-modal{{$payment->id}}" />
+                @endcan
+                @can('delete sale_payments')
+                  <x-core::delete-button route="admin.sale-payments.destroy" :model="$payment" />
+                @endcan
+              </td>
+            </tr>
+          @empty
+            <x-core::data-not-found-alert :colspan="8" />
+          @endforelse
         </x-slot>
         <x-slot name="extraData">
           {{ $installmentPayments->onEachSide(0)->links('vendor.pagination.bootstrap-4') }}
@@ -130,28 +132,24 @@
     </x-slot>
   </x-core::card>
 
-  <x-sale::edit-sale-payment-modal :payments="$installmentPayments" idExtention="edit-payment-modal"/>
-  <x-sale::sale-payment-description-modal :payments="$installmentPayments" idExtention="payment-description-modal"/>
+  <x-sale::edit-sale-payment-modal :payments="$installmentPayments" idExtention="edit-payment-modal" />
+  <x-sale::sale-payment-description-modal :payments="$installmentPayments" idExtention="payment-description-modal" />
 
 @endsection
 
 @section('scripts')
 
-  <x-sale::edit-sale-payment-scripts   
-    :cashes="[]"
-    :cheques="[]"
-    :installments="$installmentPayments"
-  /> 
+  <x-sale::edit-sale-payment-scripts :cashes="[]" :cheques="[]" :installments="$installmentPayments" />
 
-  <x-core::date-input-script textInputId="from_payment_date_show" dateInputId="from_payment_date"/>
-  <x-core::date-input-script textInputId="to_payment_date_show" dateInputId="to_payment_date"/>
+  <x-core::date-input-script textInputId="from_payment_date_show" dateInputId="from_payment_date" />
+  <x-core::date-input-script textInputId="to_payment_date_show" dateInputId="to_payment_date" />
 
   <script>
-    new CustomSelect('#customer_id', 'انتخاب مشتری'); 
-    new CustomSelect('#status', 'انتخاب وضعیت'); 
+    new CustomSelect('#customer_id', 'انتخاب مشتری');
+    new CustomSelect('#status', 'انتخاب وضعیت');
   </script>
 
-  
+
   <script>
 
     function hideOperationButtonsRow() {
@@ -164,17 +162,17 @@
       $('#operation-buttons-row').addClass('d-flex');
     }
 
-    function handleShowingOperationButtons() {  
-      $('.payment-change-status-checkbox').each(function () {  
+    function handleShowingOperationButtons() {
+      $('.payment-change-status-checkbox').each(function () {
         $(this).change(() => {
-          if ($('.payment-change-status-checkbox:checked').length > 0) {  
-            showOperationButtonsRow();  
-          }else {
+          if ($('.payment-change-status-checkbox:checked').length > 0) {
+            showOperationButtonsRow();
+          } else {
             hideOperationButtonsRow();
           }
-        });  
-      });  
-    }  
+        });
+      });
+    }
 
     function updateStatus() {
       const changeStatusBtn = $('#operation-buttons-row button');
@@ -182,12 +180,32 @@
       changeStatusBtn.click(() => {
         changeStatusBtn.prop('disabled', true);
         let counter = 0;
-        $('.payment-change-status-checkbox:checked').each(function () {  
+        $('.payment-change-status-checkbox:checked').each(function () {
           const paymentId = $(this).val();
           const input = $(`<input hidden name="ids[${counter++}]" value="${paymentId}" />`);
           changeStatusForm.append(input);
-        });  
+        });
         changeStatusForm.submit();
+      });
+    }
+
+
+    function handleMultiPaymentSelect() {
+      $('#select-all-payments').on('change', function () {
+        const isChecked = $(this).is(':checked');
+
+        $('.payment-change-status-checkbox').prop('checked', isChecked).trigger('change');
+      });
+
+      $(document).on('change', '.payment-change-status-checkbox', function () {
+
+        const totalCheckboxes = $('.payment-change-status-checkbox').length;
+        const checkedCheckboxes = $('.payment-change-status-checkbox:checked').length;
+
+        $('#select-all-payments').prop(
+          'checked',
+          totalCheckboxes > 0 && totalCheckboxes === checkedCheckboxes
+        );
       });
     }
 
@@ -195,6 +213,7 @@
       hideOperationButtonsRow();
       handleShowingOperationButtons();
       updateStatus();
+      handleMultiPaymentSelect();
     });
 
   </script>

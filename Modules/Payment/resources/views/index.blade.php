@@ -108,7 +108,9 @@
     <x-core::table>
       <x-slot name="tableTh">
         <tr>
-          <th>#</th>
+          <th>
+            <input type="checkbox" id="select-all-payments" class="checkbox">
+          </th>
           <th>ردیف</th>
           <th>تامین کننده</th>
           <th>مبلغ پرداختی (ریال)</th>
@@ -188,16 +190,16 @@
 
 @section('scripts')
 
-  <x-payment::edit-payment-scripts   
+  <x-payment::edit-payment-scripts
     :cashes="$cashPayments"
     :cheques="$chequePayments"
     :installments="$installmentPayments"
-  />  
+  />
 
   <script>
-    new CustomSelect('#type', 'انتخاب نوع پرداخت'); 
-    new CustomSelect('#supplier_id', 'انتخاب تامین کننده'); 
-    new CustomSelect('#status', 'انتخاب وضعیت'); 
+    new CustomSelect('#type', 'انتخاب نوع پرداخت');
+    new CustomSelect('#supplier_id', 'انتخاب تامین کننده');
+    new CustomSelect('#status', 'انتخاب وضعیت');
   </script>
 
   <x-core::date-input-script textInputId="from_payment_date_show" dateInputId="from_payment_date"/>
@@ -217,17 +219,17 @@
       $('#operation-buttons-row').addClass('d-flex');
     }
 
-    function handleShowingOperationButtons() {  
-			$('.payment-change-status-checkbox').each(function () {  
+    function handleShowingOperationButtons() {
+			$('.payment-change-status-checkbox').each(function () {
 				$(this).change(() => {
-					if ($('.payment-change-status-checkbox:checked').length > 0) {  
-						showOperationButtonsRow();  
+					if ($('.payment-change-status-checkbox:checked').length > 0) {
+						showOperationButtonsRow();
 					}else {
 						hideOperationButtonsRow();
 					}
-				});  
-			});  
-		}  
+				});
+			});
+		}
 
     function updateStatus() {
       const changeStatusBtn = $('#operation-buttons-row button');
@@ -235,12 +237,31 @@
       changeStatusBtn.click(() => {
         changeStatusBtn.prop('disabled', true);
         let counter = 0;
-        $('.payment-change-status-checkbox:checked').each(function () {  
+        $('.payment-change-status-checkbox:checked').each(function () {
           const paymentId = $(this).val();
           const input = $(`<input hidden name="ids[${counter++}]" value="${paymentId}" />`);
           changeStatusForm.append(input);
-        });  
+        });
         changeStatusForm.submit();
+      });
+    }
+
+    function handleMultiPaymentSelect() {
+      $('#select-all-payments').on('change', function () {
+        const isChecked = $(this).is(':checked');
+
+        $('.payment-change-status-checkbox').prop('checked', isChecked).trigger('change');
+      });
+
+      $(document).on('change', '.payment-change-status-checkbox', function () {
+
+        const totalCheckboxes = $('.payment-change-status-checkbox').length;
+        const checkedCheckboxes = $('.payment-change-status-checkbox:checked').length;
+
+        $('#select-all-payments').prop(
+          'checked',
+          totalCheckboxes > 0 && totalCheckboxes === checkedCheckboxes
+        );
       });
     }
 
@@ -248,6 +269,7 @@
       hideOperationButtonsRow();
       handleShowingOperationButtons();
       updateStatus();
+      handleMultiPaymentSelect();
     });
 
   </script>
