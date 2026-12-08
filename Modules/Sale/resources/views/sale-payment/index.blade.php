@@ -91,7 +91,7 @@
   <x-core::card>
     <x-slot name="cardTitle">لیست تمام دریافتی ها ({{ $totalPayments }})</x-slot>
     <x-slot name="cardOptions">
-      <div id="operation-buttons-row" class="card-options" style="gap: 8px">
+      <div id="operation-buttons-row" class="card-options d-none" style="gap: 8px">
         <button class="btn btn-sm btn-outline-success">تغییر وضعیت به پرداخت شده</button>
         <form action="{{ route('admin.sale-payments.update-statuses') }}" class="d-none" method="POST">
           @method('PATCH')
@@ -188,71 +188,6 @@
     new CustomSelect('#type', 'انتخاب نوع پرداخت');
   </script>
 
-  <script>
-
-    function hideOperationButtonsRow() {
-      $('#operation-buttons-row').removeClass('d-flex');
-      $('#operation-buttons-row').addClass('d-none');
-    }
-
-    function showOperationButtonsRow() {
-      $('#operation-buttons-row').removeClass('d-none');
-      $('#operation-buttons-row').addClass('d-flex');
-    }
-
-    function handleShowingOperationButtons() {
-      $('.payment-change-status-checkbox').each(function () {
-        $(this).change(() => {
-          if ($('.payment-change-status-checkbox:checked').length > 0) {
-            showOperationButtonsRow();
-          } else {
-            hideOperationButtonsRow();
-          }
-        });
-      });
-    }
-
-    function updateStatus() {
-      const changeStatusBtn = $('#operation-buttons-row button');
-      const changeStatusForm = $('#operation-buttons-row form');
-      changeStatusBtn.click(() => {
-        changeStatusBtn.prop('disabled', true);
-        let counter = 0;
-        $('.payment-change-status-checkbox:checked').each(function () {
-          const paymentId = $(this).val();
-          const input = $(`<input hidden name="ids[${counter++}]" value="${paymentId}" />`);
-          changeStatusForm.append(input);
-        });
-        changeStatusForm.submit();
-      });
-    }
-
-    function handleMultiPaymentSelect() {
-      $('#select-all-payments').on('change', function () {
-        const isChecked = $(this).is(':checked');
-
-        $('.payment-change-status-checkbox').prop('checked', isChecked).trigger('change');
-      });
-
-      $(document).on('change', '.payment-change-status-checkbox', function () {
-
-        const totalCheckboxes = $('.payment-change-status-checkbox').length;
-        const checkedCheckboxes = $('.payment-change-status-checkbox:checked').length;
-
-        $('#select-all-payments').prop(
-          'checked',
-          totalCheckboxes > 0 && totalCheckboxes === checkedCheckboxes
-        );
-      });
-    }
-
-    $(document).ready(() => {
-      hideOperationButtonsRow();
-      handleShowingOperationButtons();
-      updateStatus();
-      handleMultiPaymentSelect();
-    });
-
-  </script>
+  @include('core::includes.payment-bulk-status-script')
 
 @endsection
